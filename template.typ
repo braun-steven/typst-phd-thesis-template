@@ -73,15 +73,56 @@
                 headIt.level == 1
             }).last()
 
-            // Find if the last level > 1 heading in previous pages
-            let previousSecondaryHeadingArray = query(selector(heading).before(loc)).filter(headIt => {
-                headIt.level > 1
-            })
-            let lastSecondaryHeading = if (previousSecondaryHeadingArray.len() != 0) { previousSecondaryHeadingArray.last() } else { none }
+            // We want the secondary header to show the current subsubsection (===).
+            // To avoid carrying over a stale === across a new subsection (==), we scope
+            // the search to the current == (if present).
+            let topOfPageThreshold = 200pt
 
-            // Find if the last secondary heading exists and if it's after the last main heading
-            if (lastSecondaryHeading != none and isAfter(lastSecondaryHeading, lastMainHeading)) {
-                return buildSecondaryHeader(lastMainHeading.body, lastSecondaryHeading.body)
+            let previousSubsectionArray = query(selector(heading).before(loc)).filter(headIt => {
+                headIt.level == 2 and isAfter(headIt, lastMainHeading)
+            })
+            let lastSubsection = if previousSubsectionArray.len() != 0 { previousSubsectionArray.last() } else { none }
+
+            // Note: When rendering the page header, `here()` is *before* the body content
+            // on that page, so `before(loc)` won't see headings that start the page.
+            // Therefore, also look ahead on this page and, if a new subsection starts
+            // near the top, use it as the anchor.
+            let subsectionsOnThisPage = query(selector(heading).after(loc)).filter(headIt => {
+                headIt.location().page() == loc.page() and headIt.level == 2 and isAfter(headIt, lastMainHeading)
+            })
+            let topSubsectionOnThisPage = if subsectionsOnThisPage.len() != 0 {
+                subsectionsOnThisPage.sorted(key: headIt => headIt.location().position().at("y")).first()
+            } else { none }
+
+            let currentSubsection = if topSubsectionOnThisPage != none and topSubsectionOnThisPage.location().position().at("y") < topOfPageThreshold { topSubsectionOnThisPage } else { lastSubsection }
+
+            let secondaryScopeAnchor = if currentSubsection != none { currentSubsection } else { lastMainHeading }
+
+            let previousSubsubsectionArray = query(selector(heading).before(loc)).filter(headIt => {
+                headIt.level == 3 and isAfter(headIt, secondaryScopeAnchor)
+            })
+            let lastSubsubsection = if previousSubsubsectionArray.len() != 0 { previousSubsubsectionArray.last() } else { none }
+
+            // If a new === starts near the top of this page, prefer it over the last ===
+            // from previous pages. This fixes the "stale subsubsection" issue on pages
+            // where a new == begins and its first === is on the same page.
+            let subsubsectionsOnThisPage = query(selector(heading).after(loc)).filter(headIt => {
+                headIt.location().page() == loc.page() and headIt.level == 3 and isAfter(headIt, secondaryScopeAnchor)
+            })
+            let firstSubsubsectionOnThisPage = if subsubsectionsOnThisPage.len() != 0 {
+                subsubsectionsOnThisPage.sorted(key: headIt => headIt.location().position().at("y")).first()
+            } else { none }
+            let secondaryHeading = if firstSubsubsectionOnThisPage != none {
+                firstSubsubsectionOnThisPage
+            } else {
+                lastSubsubsection
+            }
+
+            if secondaryHeading != none {
+                return buildSecondaryHeader(lastMainHeading.body, secondaryHeading.body)
+            }
+            if currentSubsection != none {
+                return buildSecondaryHeader(lastMainHeading.body, currentSubsection.body)
             }
             return buildMainHeader(lastMainHeading.body)
         }
