@@ -1,7 +1,6 @@
 # Typst PhD dissertation template
 
-Start with the [sample thesis](main.pdf) or see the [cumulative dissertation](dissertation.pdf)
-with four example papers inserted.
+View the [sample thesis](main.pdf) or the [full thesis with four example papers](dissertation.pdf).
 
 <p align="center">
   <img src="front-page-example.png" alt="Example dissertation title page" width="700">
@@ -12,8 +11,16 @@ with four example papers inserted.
 Install [Typst](https://typst.app/open-source/) (tested with 0.15.1). The first build needs
 internet access to download the packages imported from Typst Universe.
 
-From the repository root, run `typst watch main.typ` for live previews or
-`typst compile main.typ` for a single build. Both write `main.pdf`.
+Choose a build command and run it from the repository root.
+
+| What you want | Command | PDF to open |
+|---|---|---|
+| Thesis with publication descriptions but no paper PDFs | `typst compile main.typ` | [main.pdf](main.pdf) |
+| **Full thesis with papers** inserted after their descriptions | `./compile.sh` | [dissertation.pdf](dissertation.pdf) |
+
+For a live preview while writing, run `typst watch main.typ`. It updates `main.pdf` on save.
+The full build also regenerates `main.pdf`, so you can run `./compile.sh` directly.
+See [Cumulative dissertation](#cumulative-dissertation) for dependencies and paper setup.
 
 1. Set the title, author, institution, dates and logo in `project.with(...)` in [main.typ](main.typ).
 2. Edit the degree and reviewers in `page-title` in [pages.typ](pages.typ).
