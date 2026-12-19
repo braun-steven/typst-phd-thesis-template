@@ -5,8 +5,7 @@
 // Drawing helpers for figures and plots
 #import "@preview/cetz:0.4.0": *
 #import "@preview/cetz-plot:0.1.2": chart, plot
-// PDF manipulation and paragraph split helpers
-#import "@preview/muchpdf:0.1.1": muchpdf
+// Subfigure layout
 #import "@preview/subpar:0.2.2"
 
 // Apply global theorem styling rules

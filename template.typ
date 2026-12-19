@@ -3,9 +3,6 @@
 #import "colors.typ": *
 #import "@preview/drafting:0.2.2": *
 #import "@preview/ctheorems:1.1.3": *
-#import "@preview/drafting:0.2.2"
-#import "@preview/muchpdf:0.1.1": muchpdf
-#import "@preview/ctheorems:1.1.3": *
 
 
 // The buildMainHeader, buildSecondaryHeader, isAfter, getHeader methods are taken and modified from
