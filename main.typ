@@ -50,6 +50,7 @@
     ),
     city: "Panic City",
     university: "University of Typst Templates",
+    logo: "res/logos/torch.svg",
     department: "Department of Caffeine Research",
     date-submission: datetime(year: 2026, month: 1, day: 1),
     date-defense: datetime(year: 2026, month: 1, day: 2),

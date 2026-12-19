@@ -107,7 +107,7 @@
 
 
 // Builds the front cover page with title, author, and program details.
-#let page-title(title, author, date, university, department) = {
+#let page-title(title, author, date, university, department, logo: "res/logos/torch.svg") = {
     v(5em)
     align(center)[
         #text(28pt, weight: 500, thesis-red, smallcaps[#title])
@@ -142,7 +142,7 @@
     v(1fr)
 
     align(center + horizon)[
-        #image("res/logo-front.svg", width: 40%)
+        #image(logo, width: 40%)
     ]
 
 

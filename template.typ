@@ -174,6 +174,7 @@
     city: "",
     university: "",
     department: "",
+    logo: "res/logos/torch.svg",
     body,
     inside-outside-margins: true,
 ) = {
@@ -191,7 +192,7 @@
     }
 
     // Title and back pages for the dissertation cover.
-    page-title(title, author, date-submission, university, department)
+    page-title(title, author, date-submission, university, department, logo: logo)
 
     // Set inside/outside margins after title page
     set page(paper: "a4", margin: (inside: 4.5cm, outside: 2.75cm, y: 3.50cm))
