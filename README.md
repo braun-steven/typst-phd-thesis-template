@@ -1,6 +1,6 @@
 # Typst PhD dissertation template
 
-View the [sample thesis](main.pdf) or the [full thesis with four example papers](dissertation.pdf).
+Preview the [working draft](main.pdf) or read the [full thesis with all four example papers](dissertation.pdf).
 
 <p align="center">
   <img src="front-page-example.png" alt="Example dissertation title page" width="700">
@@ -13,12 +13,12 @@ internet access to download the packages imported from Typst Universe.
 
 Choose a build command and run it from the repository root.
 
-| What you want | Command | PDF to open |
+| Version | Command | PDF to open |
 |---|---|---|
-| Thesis with publication descriptions but no paper PDFs | `typst compile main.typ` | [main.pdf](main.pdf) |
-| **Full thesis with papers** inserted after their descriptions | `./compile.sh` | [dissertation.pdf](dissertation.pdf) |
+| **Working draft** — includes publication descriptions but omits the papers | `typst compile main.typ` | [main.pdf](main.pdf) |
+| **Full thesis** — includes each paper after its description | `./compile.sh` | [dissertation.pdf](dissertation.pdf) |
 
-For a live preview while writing, run `typst watch main.typ`. It updates `main.pdf` on save.
+Run `typst watch main.typ` to update the draft each time you save.
 The full build also regenerates `main.pdf`, so you can run `./compile.sh` directly.
 See [Cumulative dissertation](#cumulative-dissertation) for dependencies and paper setup.
 
@@ -29,7 +29,7 @@ See [Cumulative dissertation](#cumulative-dissertation) for dependencies and pap
 
 For a **monograph**, remove everything after the `#bibliography(...)` call in `main.typ`.
 Review [the publication summary](pages/publication-list-summary.typ) separately.
-The ordinary Typst build is sufficient.
+For a monograph, `typst compile main.typ` produces the complete thesis in `main.pdf`.
 
 ## University logo
 
