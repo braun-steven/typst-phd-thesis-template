@@ -4,7 +4,7 @@
 #import "colors.typ": *
 // Drawing helpers for figures and plots
 #import "@preview/cetz:0.4.0": *
-#import "@preview/cetz-plot:0.1.2": plot, chart
+#import "@preview/cetz-plot:0.1.2": chart, plot
 // PDF manipulation and paragraph split helpers
 #import "@preview/muchpdf:0.1.1": muchpdf
 #import "@preview/subpar:0.2.2"
@@ -13,7 +13,11 @@
 #show: thmrules
 
 // Definition box style with tighter spacing
-#let definition = thmbox("definition", "Definition", inset: (x: par-first-line-indent, top: 0.3em, bottom: 0.3em))
+#let definition = thmbox("definition", "Definition", inset: (
+    x: par-first-line-indent,
+    top: 0.3em,
+    bottom: 0.3em,
+))
 
 // Place table captions above the content
 #show figure.where(kind: table): set figure.caption(position: top)
@@ -23,42 +27,42 @@
 
 // Defines a flexible caption that returns the short version if we are in the outline, else the long version (actual figure caption)
 #let flex-caption(short, long) = context {
-  if in-outline.get() [#short] else [#long]
+    if in-outline.get() [#short] else [#long]
 }
 
 // Set in-outline state to true when we are actually in an outline
 #show outline: it => in-outline.update(true) + it + in-outline.update(false)
 
 #show figure.caption.where(kind: image): it => {
-  let numbering = if it.numbering != none {
-    [~] + context it.counter.display(it.numbering)
-  }
+    let numbering = if it.numbering != none {
+        [~] + context it.counter.display(it.numbering)
+    }
     [#it.supplement#numbering#it.separator#it.body]
 }
 
 // Dissertation metadata and title page content
 #show: project.with(
-  title: "Advanced Procrastination \nDynamics in Graduate Studies",
-  author: (
-    name: "Jane Doe",
-    email: "j.doe@sleep.uot.edu",
-    affiliation: "Institute of Deadline Extension",
-  ),
-  city: "Panic City",
-  university: "University of Typst Templates",
-  department: "Department of Caffeine Research",
-  date-submission: datetime(year: 2026, month: 1, day: 1),
-  date-defense: datetime(year: 2026, month: 1, day: 2),
-  inside-outside-margins: true,
+    title: "Advanced Procrastination \nDynamics in Graduate Studies",
+    author: (
+        name: "Jane Doe",
+        email: "j.doe@sleep.uot.edu",
+        affiliation: "Institute of Deadline Extension",
+    ),
+    city: "Panic City",
+    university: "University of Typst Templates",
+    department: "Department of Caffeine Research",
+    date-submission: datetime(year: 2026, month: 1, day: 1),
+    date-defense: datetime(year: 2026, month: 1, day: 2),
+    inside-outside-margins: true,
 )
 
 
 // Start with blank frontmatter page, reset numbering, and show synopsis
 #context {
-      set page(header: "", footer: "")
-      pagebreak(to: "odd")
-      counter(page).update(1)
-      chapter-page[Synopsis]
+    set page(header: "", footer: "")
+    pagebreak(to: "odd")
+    counter(page).update(1)
+    chapter-page[Synopsis]
 }
 
 
@@ -124,9 +128,9 @@ To rigorously investigate the dynamics of delay, we employed a multi-modal appro
 <sec:methods:cleaning>
 
 #publication-header-text(
-  authors: [Daniel Schoch],
-  title: "Gods as Topological Invariants",
-  venue: "Journal of Theoretical Topology and Theology, Vol. 3 (Special Issue on Metaphysics)",
+    authors: [Daniel Schoch],
+    title: "Gods as Topological Invariants",
+    venue: "Journal of Theoretical Topology and Theology, Vol. 3 (Special Issue on Metaphysics)",
 )
 
 
@@ -139,11 +143,11 @@ The resulting gradient ($R \to G \to B$) creates a continuous manifold on the bo
 
 #figure(
     image("./res/topology.jpg", width: 80%),
-  caption: flex-caption[
-    The Fundamental Theorem of Theotopology: Classifying deities by genus.
-  ][
-    Visualizing the topological structures of divine entities. *(a) The Monotheistic Sphere ($g=0$):* Represents absolute unity and perfect symmetry with no handle for criticism. *(b) The Reincarnation Torus ($g=1$):* Mathematically distinct from a sphere but identical to a coffee cup, representing cyclic belief systems. *(c) The Trickster Klein Bottle:* A non-orientable surface for deities with ambiguous morality who exist outside standard distinct boundaries. *(d) The Polytheistic Calabi-Yau Manifold ($g=n$):* A high-dimensional complex space necessary to map the convoluted family trees of Greek mythology.
-  ],
+    caption: flex-caption[
+        The Fundamental Theorem of Theotopology: Classifying deities by genus.
+    ][
+        Visualizing the topological structures of divine entities. *(a) The Monotheistic Sphere ($g=0$):* Represents absolute unity and perfect symmetry with no handle for criticism. *(b) The Reincarnation Torus ($g=1$):* Mathematically distinct from a sphere but identical to a coffee cup, representing cyclic belief systems. *(c) The Trickster Klein Bottle:* A non-orientable surface for deities with ambiguous morality who exist outside standard distinct boundaries. *(d) The Polytheistic Calabi-Yau Manifold ($g=n$):* A high-dimensional complex space necessary to map the convoluted family trees of Greek mythology.
+    ],
 ) <fig:methods:theotopology:classification>
 
 #lorem(300)
@@ -178,20 +182,21 @@ By tweaking the opacity of error bars by increments of 1%, we successfully simul
 <sec:methods:panic>
 
 #publication-header-text(
-  authors: [Michael B. Lund],
-  title: "Astrology in the Era of Exoplanets",
-  venue: "Proceedings of the Celestial Computation Conference (C3), Vol. II",
+    authors: [Michael B. Lund],
+    title: "Astrology in the Era of Exoplanets",
+    venue: "Proceedings of the Celestial Computation Conference (C3), Vol. II",
 )
 
 === Mapping Exoplanet Horoscopes
 
 #figure(
-  image("res/planets.jpg", width: 80%),
+    image("res/planets.jpg", width: 80%),
     caption: flex-caption[
-    Integrating exoplanets into a neo-zodiacal astrological framework.
-  ][
-    This figure illustrates a proposed expansion of traditional astrology, termed the "Neo-Zodiacal Chart." The left panel shows the classic twelve zodiacal houses and constellations centered on Earth. The right panel integrates numerous confirmed exoplanets, categorized by type (e.g., Hot Jupiter, Super-Earth) and specific systems (e.g., TRAPPIST-1, Kepler-452b). Colored "aspect lines" with symbols for trines (△), squares (□), and conjunctions (☌) link these distant worlds to the traditional zodiac signs and Earth, visualizing proposed new celestial influences in the era of exoplanet discovery.
-  ],) <fig:methods:panic:exoplanets>
+        Integrating exoplanets into a neo-zodiacal astrological framework.
+    ][
+        This figure illustrates a proposed expansion of traditional astrology, termed the "Neo-Zodiacal Chart." The left panel shows the classic twelve zodiacal houses and constellations centered on Earth. The right panel integrates numerous confirmed exoplanets, categorized by type (e.g., Hot Jupiter, Super-Earth) and specific systems (e.g., TRAPPIST-1, Kepler-452b). Colored "aspect lines" with symbols for trines (△), squares (□), and conjunctions (☌) link these distant worlds to the traditional zodiac signs and Earth, visualizing proposed new celestial influences in the era of exoplanet discovery.
+    ],
+) <fig:methods:panic:exoplanets>
 
 With the discovery of thousands of exoplanets, traditional horoscopes are statistically outdated. We propose a Neo-Zodiacal framework that accounts for the gravitational influence of Super-Earths on graduate funding applications. As seen in @fig:methods:panic:exoplanets, the retrograde motion of Kepler-452b is strongly correlated with the rejection of conference abstracts.
 
@@ -226,9 +231,9 @@ Correcting for light-speed lag in astrological predictions requires relativistic
 <sec:methods:snack-cadence>
 
 #publication-header-text(
-  authors: [Samuel Albanie, Sébastien Ehrhardt, João F. Henriques],
-  title: "Stopping GAN Violence: Generative Unadversarial Networks",
-  venue: "Harmony in Machine Learning Symposium (HiML)",
+    authors: [Samuel Albanie, Sébastien Ehrhardt, João F. Henriques],
+    title: "Stopping GAN Violence: Generative Unadversarial Networks",
+    venue: "Harmony in Machine Learning Symposium (HiML)",
 )
 
 === Mediating Generator-Discriminator Dialogue
@@ -237,17 +242,17 @@ The adversarial nature of GANs promotes a toxic workplace environment for neural
 
 
 #definition("Empathy Loss for GUNs")[
-  #set text(style: "italic")
-  Let $psi(t)$ be the therapeutic bandwidth of the mediator at batch time $t$ and $lambda$ the decay rate of grudges. The Empathy Loss is defined as $L_{"emp"} = chi(M) + psi(t) * ||G(x) - D(x)||_2^2$, where $M$ is the shared meeting manifold for Generator $G$ and Discriminator $D$. A GAN is considered "unadversarial" when $L_{"emp"} \le 3$ and each network contributes at least one compliment sandwich per optimizer step.
+    #set text(style: "italic")
+    Let $psi(t)$ be the therapeutic bandwidth of the mediator at batch time $t$ and $lambda$ the decay rate of grudges. The Empathy Loss is defined as $L_{"emp"} = chi(M) + psi(t) * ||G(x) - D(x)||_2^2$, where $M$ is the shared meeting manifold for Generator $G$ and Discriminator $D$. A GAN is considered "unadversarial" when $L_{"emp"} \le 3$ and each network contributes at least one compliment sandwich per optimizer step.
 ]
 
 #figure(
     image("./res/gans.jpg", width: 80%),
-  caption: flex-caption[
-    Visualizing the transition from adversarial conflict to collaborative dialogue in Generative Unadversarial Networks (GUNs).
-  ][
-    This figure illustrates the core principle of Generative Unadversarial Networks (GUNs) as a solution to the inherent "violence" of traditional GAN training. The left panel depicts the classic adversarial minimax game, where the Generator and Discriminator are locked in a zero-sum conflict, leading to unstable training and mode collapse. The central panel introduces the "Mediator" module, which interrupts this destructive cycle by facilitating a "Dialogue Channel" and enforcing an "Empathy Loss." The right panel shows the resulting harmonious GUN framework, where the networks cooperate towards a common goal of high-quality generation, leading to a stable equilibrium and superior results.
-  ],
+    caption: flex-caption[
+        Visualizing the transition from adversarial conflict to collaborative dialogue in Generative Unadversarial Networks (GUNs).
+    ][
+        This figure illustrates the core principle of Generative Unadversarial Networks (GUNs) as a solution to the inherent "violence" of traditional GAN training. The left panel depicts the classic adversarial minimax game, where the Generator and Discriminator are locked in a zero-sum conflict, leading to unstable training and mode collapse. The central panel introduces the "Mediator" module, which interrupts this destructive cycle by facilitating a "Dialogue Channel" and enforcing an "Empathy Loss." The right panel shows the resulting harmonious GUN framework, where the networks cooperate towards a common goal of high-quality generation, leading to a stable equilibrium and superior results.
+    ],
 ) <fig:methods:snack-cadence:gun-framework>
 
 Instead of a minimax game, the networks engage in a "collaborative journaling session." As shown in @fig:methods:snack-cadence:gun-framework, this results in blurry images, but the loss function reports significantly higher levels of self-esteem for both networks.
@@ -282,9 +287,9 @@ We drafted a formal treaty ensuring that the Discriminator offers constructive c
 <sec:methods:email-drafting>
 
 #publication-header-text(
-  authors: [Douglas Scott],
-  title: "Science Spoofs, Physics Pranks and Astronomical Antics",
-  venue: "Annals of Scientific Whimsy, Vol. 12",
+    authors: [Douglas Scott],
+    title: "Science Spoofs, Physics Pranks and Astronomical Antics",
+    venue: "Annals of Scientific Whimsy, Vol. 12",
 )
 
 === Cataloging Classic Lab Pranks
@@ -293,11 +298,11 @@ We conducted a longitudinal study of laboratory humor, categorizing pranks into 
 
 #figure(
     image("./res/science.jpg", width: 80%),
-  caption: flex-caption[
-    A visual taxonomy of the three pillars of scientific tomfoolery.
-  ][
-    This triptych illustrates the three distinct categories of scientific humor detailed in the paper. Panel 1, "Science Spoofs," depicts a classic lab prank involving the mislabeling of chemical reagents to confuse colleagues. Panel 2, "Physics Pranks," shows a lighthearted take on modifying fundamental equations and setting up elaborate, physics-based gags. Panel 3, "Astronomical Antics," visualizes a humorous "first contact" scenario where aliens play a practical joke on astronomers by obstructing their telescope with a rubber duck. These examples highlight the creativity and humor found within the scientific community, often serving as a form of stress relief and social bonding.
-  ],
+    caption: flex-caption[
+        A visual taxonomy of the three pillars of scientific tomfoolery.
+    ][
+        This triptych illustrates the three distinct categories of scientific humor detailed in the paper. Panel 1, "Science Spoofs," depicts a classic lab prank involving the mislabeling of chemical reagents to confuse colleagues. Panel 2, "Physics Pranks," shows a lighthearted take on modifying fundamental equations and setting up elaborate, physics-based gags. Panel 3, "Astronomical Antics," visualizes a humorous "first contact" scenario where aliens play a practical joke on astronomers by obstructing their telescope with a rubber duck. These examples highlight the creativity and humor found within the scientific community, often serving as a form of stress relief and social bonding.
+    ],
 ) <fig:methods:email-drafting:spoofs-pranks-antics>
 
 #lorem(266)

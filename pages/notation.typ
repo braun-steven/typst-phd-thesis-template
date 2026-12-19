@@ -1,7 +1,10 @@
 #import "../definitions.typ": *
 #import "../constants.typ": *
 
-#table(columns: (1fr, 4fr), stroke: none, fill: none,
+#table(
+    columns: (1fr, 4fr),
+    stroke: none,
+    fill: none,
     // --- Mythic Modeling ---
     table.cell(colspan: 2)[*Mythic Modeling*],
     [$M$], [Manifold representing a universe],

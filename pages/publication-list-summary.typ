@@ -22,4 +22,4 @@ Apart from the above, below is a list of additional manuscripts and co-authored 
 + Jonas Keller, Priya Srinivasan, Rafael Ortega: "_Neural Helm Charts: Navigating Generative Models by Star Tracker Logs_"; Preprint available at https://example.com/helm-charts.
 
 // Note: the following is Technical University of Darmstadt specific and you may need/want to remove it.
-Due to the nature of the synopsis and to enhance readability, selected paragraphs from these publications were transferred verbatim throughout the synopsis without explicitly labeling as suggested in the department regulations "Kumulative Dissertation und Eigenzitate in Dissertationen" (01.12.2022) §1.  
+Due to the nature of the synopsis and to enhance readability, selected paragraphs from these publications were transferred verbatim throughout the synopsis without explicitly labeling as suggested in the department regulations "Kumulative Dissertation und Eigenzitate in Dissertationen" (01.12.2022) §1.

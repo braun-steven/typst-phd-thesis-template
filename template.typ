@@ -27,11 +27,11 @@
         if calc.even(loc.page()) {
             align(left)[
                 #text(12pt, smallcaps(mainHeadingContent))  // Appears on left (even) pages
-        ]
+            ]
         } else {
             align(right)[
                 #text(12pt, emph(secondaryHeadingContent)) // appears on right (uneven) pages
-        ]
+            ]
         }
     }
 
@@ -54,86 +54,128 @@
 
 // Determines which header to render on the current page, preferring secondary headings when present.
 #let getHeader() = {
-        context {
-            let loc = here()
-            // Find if there is a level 1 heading on the current page
-            let nextMainHeading = query(selector(heading).after(loc)).find(headIt => {
-                headIt.location().page() == loc.page() and headIt.level == 1
-            })
-            if (nextMainHeading != none) {
-                if nextMainHeading.numbering == none {
-                    return none
-                } else {
-                   return buildMainHeader(nextMainHeading.body)
-                }
-            }
-
-            // Find the last previous level 1 heading -- at this point surely there's one
-            let lastMainHeading = query(selector(heading).before(loc)).filter(headIt => {
-                headIt.level == 1
-            }).last()
-
-            // We want the secondary header to show the current subsubsection (===).
-            // To avoid carrying over a stale === across a new subsection (==), we scope
-            // the search to the current == (if present).
-            let topOfPageThreshold = 200pt
-
-            let previousSubsectionArray = query(selector(heading).before(loc)).filter(headIt => {
-                headIt.level == 2 and isAfter(headIt, lastMainHeading)
-            })
-            let lastSubsection = if previousSubsectionArray.len() != 0 { previousSubsectionArray.last() } else { none }
-
-            // Note: When rendering the page header, `here()` is *before* the body content
-            // on that page, so `before(loc)` won't see headings that start the page.
-            // Therefore, also look ahead on this page and, if a new subsection starts
-            // near the top, use it as the anchor.
-            let subsectionsOnThisPage = query(selector(heading).after(loc)).filter(headIt => {
-                headIt.location().page() == loc.page() and headIt.level == 2 and isAfter(headIt, lastMainHeading)
-            })
-            let topSubsectionOnThisPage = if subsectionsOnThisPage.len() != 0 {
-                subsectionsOnThisPage.sorted(key: headIt => headIt.location().position().at("y")).first()
-            } else { none }
-
-            let currentSubsection = if topSubsectionOnThisPage != none and topSubsectionOnThisPage.location().position().at("y") < topOfPageThreshold { topSubsectionOnThisPage } else { lastSubsection }
-
-            let secondaryScopeAnchor = if currentSubsection != none { currentSubsection } else { lastMainHeading }
-
-            let previousSubsubsectionArray = query(selector(heading).before(loc)).filter(headIt => {
-                headIt.level == 3 and isAfter(headIt, secondaryScopeAnchor)
-            })
-            let lastSubsubsection = if previousSubsubsectionArray.len() != 0 { previousSubsubsectionArray.last() } else { none }
-
-            // If a new === starts near the top of this page, prefer it over the last ===
-            // from previous pages. This fixes the "stale subsubsection" issue on pages
-            // where a new == begins and its first === is on the same page.
-            let subsubsectionsOnThisPage = query(selector(heading).after(loc)).filter(headIt => {
-                headIt.location().page() == loc.page() and headIt.level == 3 and isAfter(headIt, secondaryScopeAnchor)
-            })
-            let firstSubsubsectionOnThisPage = if subsubsectionsOnThisPage.len() != 0 {
-                subsubsectionsOnThisPage.sorted(key: headIt => headIt.location().position().at("y")).first()
-            } else { none }
-            let secondaryHeading = if firstSubsubsectionOnThisPage != none {
-                firstSubsubsectionOnThisPage
+    context {
+        let loc = here()
+        // Find if there is a level 1 heading on the current page
+        let nextMainHeading = query(selector(heading).after(loc)).find(headIt => {
+            headIt.location().page() == loc.page() and headIt.level == 1
+        })
+        if (nextMainHeading != none) {
+            if nextMainHeading.numbering == none {
+                return none
             } else {
-                lastSubsubsection
+                return buildMainHeader(nextMainHeading.body)
             }
-
-            if secondaryHeading != none {
-                return buildSecondaryHeader(lastMainHeading.body, secondaryHeading.body)
-            }
-            if currentSubsection != none {
-                return buildSecondaryHeader(lastMainHeading.body, currentSubsection.body)
-            }
-            return buildMainHeader(lastMainHeading.body)
         }
+
+        // Find the last previous level 1 heading -- at this point surely there's one
+        let lastMainHeading = query(selector(heading).before(loc))
+            .filter(headIt => {
+                headIt.level == 1
+            })
+            .last()
+
+        // We want the secondary header to show the current subsubsection (===).
+        // To avoid carrying over a stale === across a new subsection (==), we scope
+        // the search to the current == (if present).
+        let topOfPageThreshold = 200pt
+
+        let previousSubsectionArray = query(selector(heading).before(loc)).filter(headIt => {
+            headIt.level == 2 and isAfter(headIt, lastMainHeading)
+        })
+        let lastSubsection = if previousSubsectionArray.len() != 0 {
+            previousSubsectionArray.last()
+        } else {
+            none
+        }
+
+        // Note: When rendering the page header, `here()` is *before* the body content
+        // on that page, so `before(loc)` won't see headings that start the page.
+        // Therefore, also look ahead on this page and, if a new subsection starts
+        // near the top, use it as the anchor.
+        let subsectionsOnThisPage = query(selector(heading).after(loc)).filter(headIt => {
+            (
+                headIt.location().page() == loc.page()
+                    and headIt.level == 2
+                    and isAfter(headIt, lastMainHeading)
+            )
+        })
+        let topSubsectionOnThisPage = if subsectionsOnThisPage.len() != 0 {
+            subsectionsOnThisPage
+                .sorted(key: headIt => headIt.location().position().at("y"))
+                .first()
+        } else {
+            none
+        }
+
+        let currentSubsection = if (
+            topSubsectionOnThisPage != none
+                and topSubsectionOnThisPage.location().position().at("y") < topOfPageThreshold
+        ) {
+            topSubsectionOnThisPage
+        } else {
+            lastSubsection
+        }
+
+        let secondaryScopeAnchor = if currentSubsection != none {
+            currentSubsection
+        } else {
+            lastMainHeading
+        }
+
+        let previousSubsubsectionArray = query(selector(heading).before(loc)).filter(headIt => {
+            headIt.level == 3 and isAfter(headIt, secondaryScopeAnchor)
+        })
+        let lastSubsubsection = if previousSubsubsectionArray.len() != 0 {
+            previousSubsubsectionArray.last()
+        } else {
+            none
+        }
+
+        // If a new === starts near the top of this page, prefer it over the last ===
+        // from previous pages. This fixes the "stale subsubsection" issue on pages
+        // where a new == begins and its first === is on the same page.
+        let subsubsectionsOnThisPage = query(selector(heading).after(loc)).filter(headIt => {
+            (
+                headIt.location().page() == loc.page()
+                    and headIt.level == 3
+                    and isAfter(headIt, secondaryScopeAnchor)
+            )
+        })
+        let firstSubsubsectionOnThisPage = if subsubsectionsOnThisPage.len() != 0 {
+            subsubsectionsOnThisPage
+                .sorted(key: headIt => headIt.location().position().at("y"))
+                .first()
+        } else {
+            none
+        }
+        let secondaryHeading = if firstSubsubsectionOnThisPage != none {
+            firstSubsubsectionOnThisPage
+        } else {
+            lastSubsubsection
+        }
+
+        if secondaryHeading != none {
+            return buildSecondaryHeader(lastMainHeading.body, secondaryHeading.body)
+        }
+        if currentSubsection != none {
+            return buildSecondaryHeader(lastMainHeading.body, currentSubsection.body)
+        }
+        return buildMainHeader(lastMainHeading.body)
+    }
 }
 
 // Main entry point for the dissertation: sets metadata, styling, navigation, and front matter before rendering body content.
 #let project(
-    title: "", author: "",
-    date-submission: "", date-defense: "", city: "", university: "",
-    department: "", body,
-    inside-outside-margins: true
+    title: "",
+    author: "",
+    date-submission: "",
+    date-defense: "",
+    city: "",
+    university: "",
+    department: "",
+    body,
+    inside-outside-margins: true,
 ) = {
     // Set the document's basic properties.
     set document(author: author.name, title: title)
@@ -166,7 +208,6 @@
         }
     })
 
-
     // Compact heading rendering for front matter while preserving spacing.
     show heading: it => block({
         // If heading has numbering, add space between counter and it.body
@@ -191,8 +232,6 @@
     page-notation()
     set page(header: [])
 
-
-
     // Main body.
     // Set footer number "1" style left/right
     set page(footer: {
@@ -206,7 +245,6 @@
             } else {
                 align(center, counter(page).display("1"))
             }
-                
         }
     })
 
@@ -219,9 +257,9 @@
     show figure.caption: it => {
         if it.kind == table {
             it
-            v(0.5em)  // Table: Caption is above content, add space after caption
+            v(0.5em) // Table: Caption is above content, add space after caption
         } else if it.kind == image {
-            v(0.5em)  // Figure: Add above and below caption
+            v(0.5em) // Figure: Add above and below caption
             it
             v(0.5em)
         } else {
@@ -234,7 +272,6 @@
         set text(weight: "regular")
         align(center)[*#smallcaps(it)*]
     }
-
 
     // Colorize citations and references while respecting Typst link behavior.
     show cite: it => {
@@ -267,7 +304,6 @@
         v(0.5em)
     }
 
-
     // Apply bibliography style, paragraph spacing/indentation, dynamic header, and reset page counter.
     set cite(style: "apa")
 
@@ -285,12 +321,20 @@
 
 // Places a TODO margin note on the left with highlighted styling.
 #let todo(body) = [
-    #margin-note(side: left, stroke: color-orange-fg, fill: color-orange-bg)[#text(size:8pt)[#body]]
+    #margin-note(side: left, stroke: color-orange-fg, fill: color-orange-bg)[#text(
+        size: 8pt,
+    )[#body]]
 ]
 
 
 // Formats the header text for a publication summary box in the cumulative dissertation section.
-#let publication-header-text(authors: "", title: "", venue: "", under-review: false, preprint: "") = [
+#let publication-header-text(
+    authors: "",
+    title: "",
+    venue: "",
+    under-review: false,
+    preprint: "",
+) = [
 
     This section summarizes and contextualizes the paper
 
@@ -299,8 +343,7 @@
     #align(center)[
         #box(width: 80%)[
             #align(left)[
-                #authors. #title. #if under-review {[Under review, preprint available at #link(preprint).]} else {[#emph[#venue].]
-        }
+                #authors. #title. #if under-review { [Under review, preprint available at #link(preprint).] } else { [#emph[#venue].] }
             ]
         ]
     ]
