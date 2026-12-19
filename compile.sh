@@ -2,87 +2,111 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BUILD_DIR="${ROOT_DIR}/build"
-BURST_DIR="${BUILD_DIR}/thesis-burst"
-MAIN_TYP="${ROOT_DIR}/main.typ"
-MAIN_PDF="${ROOT_DIR}/main.pdf"
-MAIN_TRIMMED="${BUILD_DIR}/main-without-appendices.pdf"
-BOOKMARKS_FILE="${BUILD_DIR}/bookmarks.txt"
-MERGED_PDF="${BUILD_DIR}/temp-merged.pdf"
-FINAL_PDF="${ROOT_DIR}/dissertation.pdf"
+MAIN_TYP="$ROOT_DIR/main.typ"
 
-mkdir -p "$BUILD_DIR" "$BURST_DIR"
-
-echo "Using configured paper order (edit PAPERS array to change)..."
-PAPERS=(
-    # List paper basenames (without .pdf) in the desired order:
-    1203.6902v1
-    1603.09496v1
-    1703.02528v1
-    2103.17057v2
-)
-PAPER_COUNT=${#PAPERS[@]}
-
-if (( PAPER_COUNT == 0 )); then
-    echo "No papers configured in PAPERS array. Add entries and re-run." >&2
+fail() {
+    echo "Error: $*" >&2
     exit 1
-fi
-echo "Found ${PAPER_COUNT} paper(s)."
+}
 
-echo "Compiling with typst..."
-typst compile "$MAIN_TYP" "$MAIN_PDF"
-
-# Save bookmarks before rearranging pages.
-echo "Extracting bookmarks from main.pdf..."
-pdftk "$MAIN_PDF" dump_data_utf8 output "$BOOKMARKS_FILE"
-
-echo "Bursting main.pdf into individual pages..."
-pdftk "$MAIN_PDF" burst output "${BURST_DIR}/page_%04d.pdf"
-BURST_PAGE_COUNT=$(find "$BURST_DIR" -maxdepth 1 -type f -name 'page_*.pdf' -print | wc -l | tr -d '[:space:]')
-
-if (( BURST_PAGE_COUNT < PAPER_COUNT )); then
-    echo "main.pdf has ${BURST_PAGE_COUNT} pages, but ${PAPER_COUNT} paper placeholders are needed." >&2
-    exit 1
-fi
-
-echo "Extracting last ${PAPER_COUNT} page(s) to pair with papers..."
-last_pages=()
-start_page=$((BURST_PAGE_COUNT - PAPER_COUNT + 1))
-for ((page=start_page; page<=BURST_PAGE_COUNT; page++)); do
-    last_pages+=("${BURST_DIR}/page_$(printf "%04d" "$page").pdf")
+for tool in typst pdftk gs; do
+    command -v "$tool" >/dev/null || fail "Missing required command: $tool"
 done
 
-echo "Removing last ${PAPER_COUNT} page(s) from main.pdf..."
-keep_until=$((start_page - 1))
-if (( keep_until < 1 )); then
-    echo "main.pdf does not have enough pages to remove ${PAPER_COUNT} placeholder page(s)." >&2
-    exit 1
+# Stage on the same filesystem so each completed PDF can be renamed atomically.
+work=$(mktemp -d "$ROOT_DIR/.dissertation.XXXXXX")
+trap 'rm -rf "$work"' EXIT
+trap 'exit 1' HUP INT TERM
+
+# Typst's pretty JSON puts each string on one line. Only allow simple filenames
+# without JSON escapes, path separators or the --input key delimiter.
+read_manifest() {
+    local manifest line pattern
+    pattern='^[[:space:]]*"([1-9][0-9]*) ([^"/\\=]+[.]pdf)",?$'
+    manifest=$(typst eval --in "$MAIN_TYP" "$@" --pretty \
+        'query(<publication-pdf>).map(it => str(it.location().page()) + " " + it.value)')
+    papers=()
+    ends=()
+    while IFS= read -r line; do
+        case "$line" in
+            '['|']'|'[]') continue ;;
+        esac
+        [[ $line =~ $pattern ]] || fail "Invalid publication entry: $line"
+        ends+=("${BASH_REMATCH[1]}")
+        papers+=("${BASH_REMATCH[2]}")
+    done <<< "$manifest"
+    (( ${#papers[@]} > 0 )) || fail "No publication covers found in main.typ."
+}
+
+page_count() {
+    local count
+    count=$(pdftk "$1" dump_data | awk '/^NumberOfPages:/ {print $2}') || return 1
+    [[ $count =~ ^[1-9][0-9]*$ ]] || fail "Cannot determine page count: $1"
+    echo "$count"
+}
+
+echo "Reading publications..."
+read_manifest
+original_papers=("${papers[@]}")
+inputs=()
+counts=()
+added=0
+for pdf in "${papers[@]}"; do
+    path="$ROOT_DIR/paper/$pdf"
+    [[ -f $path ]] || fail "Missing paper PDF: $path"
+    pages=$(page_count "$path")
+    counts+=("$pages")
+    inputs+=(--input "pages-$pdf=$pages")
+    added=$((added + pages))
+done
+
+echo "Compiling thesis..."
+typst compile "${inputs[@]}" "$MAIN_TYP" "$work/main.pdf"
+# Page numbering can change the layout. Query the same inputs used for the PDF.
+read_manifest "${inputs[@]}"
+(( ${#papers[@]} == ${#original_papers[@]} )) || fail "Publication count changed during build."
+pdftk "$work/main.pdf" dump_data_utf8 output "$work/main.txt"
+total=$(awk '/^NumberOfPages:/ {print $2}' "$work/main.txt")
+[[ $total =~ ^[1-9][0-9]*$ ]] || fail "Cannot determine thesis page count."
+
+# PDFtk handles are uppercase letters. Use M for the thesis and P, PP, ... for papers.
+sources=("M=$work/main.pdf")
+ranges=()
+handle=
+start=1
+for i in "${!papers[@]}"; do
+    [[ ${papers[i]} == "${original_papers[i]}" ]] || fail "Publication list changed during build."
+    end=${ends[i]}
+    (( start <= end && end <= total )) || fail "Invalid insertion page $end for ${papers[i]}"
+    echo "Inserting ${papers[i]} (${counts[i]} pages) after thesis page $end"
+    scaled="$work/paper-$i.pdf"
+    gs -q -o "$scaled" -sDEVICE=pdfwrite -sPAPERSIZE=a4 -dPDFFitPage "$ROOT_DIR/paper/${papers[i]}"
+    handle+=P
+    sources+=("$handle=$scaled")
+    ranges+=("M$start-$end" "$handle")
+    echo "$end ${counts[i]}" >> "$work/insertions.txt"
+    start=$((end + 1))
+done
+if (( start <= total )); then
+    ranges+=("M$start-end")
 fi
-pdftk "$MAIN_PDF" cat 1-"$keep_until" output "$MAIN_TRIMMED"
+pdftk "${sources[@]}" cat "${ranges[@]}" output "$work/merged.pdf"
 
-echo "Scaling original papers to A4..."
-scaled_files=()
-for paper_basename in "${PAPERS[@]}"; do
-    paper_path="${ROOT_DIR}/paper/${paper_basename}.pdf"
-    if [[ ! -f "$paper_path" ]]; then
-        echo "Missing paper PDF: $paper_path" >&2
-        exit 1
-    fi
-    scaled_output="${BUILD_DIR}/${paper_basename}-scaled.pdf"
-    gs -o "$scaled_output" -sDEVICE=pdfwrite -sPAPERSIZE=a4 -dPDFFitPage "$paper_path"
-    scaled_files+=("$scaled_output")
-done
+# Keep document metadata and shift bookmarks only for papers preceding their target.
+awk '
+    NR == FNR { inserted[$1] = $2; next }
+    /^BookmarkPageNumber:/ {
+        page = $2
+        for (after in inserted)
+            if (after + 0 < page) $2 += inserted[after]
+    }
+    /^(Info|Bookmark)/
+' "$work/insertions.txt" "$work/main.txt" > "$work/metadata.txt"
+pdftk "$work/merged.pdf" update_info_utf8 "$work/metadata.txt" output "$work/dissertation.pdf"
 
-final_files=("$MAIN_TRIMMED")
-for ((i=0; i<PAPER_COUNT; i++)); do
-    final_files+=("${last_pages[i]}")
-    final_files+=("${scaled_files[i]}")
-done
-
-echo "Merging papers..."
-pdftk "${final_files[@]}" cat output "$MERGED_PDF"
-
-echo "Restoring Table of Contents..."
-pdftk "$MERGED_PDF" update_info_utf8 "$BOOKMARKS_FILE" output "$FINAL_PDF"
-
-echo "Done! Build artifacts are in $BUILD_DIR and can be cleaned with make clean."
+expected=$((total + added))
+actual=$(page_count "$work/dissertation.pdf")
+[[ $actual == "$expected" ]] || fail "Expected $expected pages, got $actual."
+mv -f "$work/main.pdf" "$ROOT_DIR/main.pdf"
+mv -f "$work/dissertation.pdf" "$ROOT_DIR/dissertation.pdf"
+echo "Wrote dissertation.pdf ($actual pages)."

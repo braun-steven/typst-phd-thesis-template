@@ -175,8 +175,9 @@
     body,
     inside-outside-margins: true,
 ) = {
-    // Set the document's basic properties.
-    set document(author: author.name, title: title)
+    // PDFtk reads one metadata field per line. Keep title-page line breaks out of the PDF title.
+    let pdf-title = if type(title) == str { title.replace(regex("\\s+"), " ") } else { title }
+    set document(author: author.name, title: pdf-title)
     set text(font: "New Computer Modern", lang: "en", size: 11pt)
     show math.equation: set text(weight: 400)
     set math.equation(numbering: "(1)", number-align: bottom)

@@ -193,11 +193,11 @@
 
 // Formats an individual publication entry with metadata, abstract, and optional paging gaps.
 #let publication-page(
-    title: "", abstract: "", authors: [], venue: "",
-    year: "", equal-contribution-notice: false, break-page: true, pages: -1, contributions-par: ""
+    pdf: none, title: "", abstract: "", authors: [], venue: "",
+    year: "", equal-contribution-notice: false, break-page: true, contributions-par: ""
 ) = [
 
-    // == #title
+    #assert(type(pdf) == str and pdf.ends-with(".pdf"), message: "Expected a paper PDF filename")
     #heading(level: 2, outlined: false)[#title]
 
     #if authors.len() == 1 [
@@ -233,12 +233,16 @@
         ]
     ]
 
-    #if break-page {
+    // Mark the last page of the description, even when it spans several pages.
+    #metadata(pdf) <publication-pdf>
+    #let pages = int(sys.inputs.at("pages-" + pdf, default: "0"))
+    #if break-page or pages > 0 {
         pagebreak(weak: true)
     }
 
-    #for i in range(0, pages) {
-        counter(page).step()
+    // Only the cumulative build reserves page numbers for the inserted paper.
+    #if pages > 0 {
+        counter(page).update(n => n + pages)
     }
 
     // Disable footer (page number)
